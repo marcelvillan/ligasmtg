@@ -1,0 +1,550 @@
+/* --- Layout & Typography --- */
+.detail-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #212529;
+}
+
+/* --- Navigation --- */
+.detail-nav {
+  margin-bottom: 20px;
+}
+
+.back-link {
+  color: #2d6a4f; /* Forest Green */
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.2s;
+}
+
+.back-link:hover {
+  transform: translateX(-5px);
+  color: #1b4332;
+}
+
+/* --- Hero Header Section --- */
+.league-header {
+  background: linear-gradient(135deg, #1b4332 0%, #081c15 100%);
+  color: white;
+  padding: 40px;
+  border-radius: 20px;
+  margin-bottom: 40px;
+  box-shadow: 0 15px 35px rgba(27, 67, 50, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle decorative circle in background */
+.league-header::after {
+  content: "";
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 300px;
+  height: 300px;
+  background: rgba(82, 183, 136, 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.header-top {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.badge {
+  background: #52b788;
+  color: #081c15;
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-indicator {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #e9ecef;
+}
+
+.status-indicator.active {
+  background: #d8f3dc; /* Very light green */
+  color: #1b4332;
+}
+
+.league-header h1 {
+  font-size: 3rem;
+  margin: 0 0 20px 0;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.meta-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  color: #b7e4c7;
+}
+
+.icon {
+  font-size: 1.2rem;
+}
+
+/* --- Leaderboard Section --- */
+.section-header {
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  font-size: 1.8rem;
+  color: #1b4332;
+  margin: 0;
+}
+
+.subtitle {
+  color: #6c757d;
+  margin: 5px 0 0 0;
+}
+
+.table-container {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+  overflow: hidden; /* Clips the table corners */
+  border: 1px solid #e9ecef;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background: #f8faf9;
+  text-align: left;
+  padding: 18px 25px;
+  color: #6c757d;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  border-bottom: 2px solid #e9ecef;
+}
+
+td {
+  padding: 20px 25px;
+  border-bottom: 1px solid #f1f3f5;
+  vertical-align: middle;
+}
+
+/* Hover effect on rows */
+tr:hover td {
+  background-color: #fcfdfd;
+}
+
+/* Remove border from last row */
+tr:last-child td {
+  border-bottom: none;
+}
+
+/* --- Rank Circles & Medals --- */
+.rank-col {
+  width: 60px;
+  text-align: center;
+}
+
+.rank-circle {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 0.9rem;
+  /* Default for non-winners (4th place onwards) */
+  background: #f1f3f5;
+  color: #495057;
+  margin: 0 auto;
+  transition: all 0.3s ease;
+}
+
+/* Gold Glow */
+.rank-circle.gold {
+  background: linear-gradient(145deg, #ffd700, #ffb300); /* Metallic Gradient */
+  color: #5c4500; /* Darker text for contrast */
+  /* Layered shadows for intense glow */
+  box-shadow: 
+    inset 0 2px 4px rgba(255, 255, 255, 0.5), /* Inner highlight */
+    0 0 15px rgba(255, 215, 0, 0.8),          /* Bright inner glow */
+    0 0 30px rgba(255, 215, 0, 0.5);          /* Soft outer glow */
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+  transform: scale(1.1); /* Slightly bigger */
+}
+
+/* Silver Glow */
+.rank-circle.silver {
+  background: linear-gradient(145deg, #ffffff, #c0c0c0);
+  color: #495057;
+  box-shadow: 
+    inset 0 2px 4px rgba(255, 255, 255, 0.8),
+    0 0 15px rgba(192, 192, 192, 0.9), /* Bright silver/bluish glow */
+    0 0 30px rgba(192, 192, 192, 0.5);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+  transform: scale(1.05);
+}
+
+/* Bronze Glow */
+.rank-circle.bronze {
+  background: linear-gradient(145deg, #ffbd7a, #cd7f32);
+  color: #522d0f;
+  box-shadow: 
+    inset 0 2px 4px rgba(255, 230, 200, 0.5),
+    0 0 15px rgba(205, 127, 50, 0.8), /* Deep orange/copper glow */
+    0 0 30px rgba(205, 127, 50, 0.5);
+  text-shadow: 0 1px 2px rgba(255, 230, 200, 0.4);
+  transform: scale(1.05);
+}
+
+/* Top 3 Rows Highlight */
+.top-three td {
+  background-color: rgba(216, 243, 220, 0.1); /* Extremely subtle green tint */
+}
+
+.rank-circle {
+  /* ... tus estilos base ... */
+  position: relative;
+  transform-style: preserve-3d;
+  perspective: 500px;
+  transition: transform 0.1s ease-out;
+  /* Aplicamos la rotación 3D */
+  transform: scale(var(--s, 1)) rotateX(var(--rx)) rotateY(var(--ry));
+  overflow: hidden; /* Importante para el brillo */
+}
+
+/* Efecto Shine (Brillo metálico) */
+.rank-circle::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(
+    circle at var(--sx) var(--sy), 
+    rgba(255, 255, 255, 0.4) 0%, 
+    rgba(255, 255, 255, 0) 60%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+
+.rank-circle {
+  position: relative;
+  /* Forzamos que se comporte como un objeto 3D rígido */
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+  transform: scale(var(--s, 1)) rotateX(var(--rx)) rotateY(var(--ry));
+  
+  /* Efecto de borde metálico (biselado) */
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    var(--base-shadow), /* Tus sombras actuales (gold/silver/bronze) */
+    0 10px 20px rgba(0,0,0,0.2); /* Sombra arrojada para dar profundidad */
+}
+
+/* El Reflejo Metálico */
+.rank-circle::after {
+  content: "";
+  position: absolute;
+  top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(
+    circle at var(--sx) var(--sy), 
+    rgba(255, 255, 255, 0.6) 0%, 
+    rgba(255, 255, 255, 0) 50%
+  );
+  pointer-events: none;
+  mix-blend-mode: overlay; /* Mezcla el brillo con el color de la medalla */
+}
+
+/* Evitar que el número se incline demasiado y se pierda */
+.rank-circle span {
+  transform: translateZ(10px); /* El número "flota" un poco sobre el disco */
+}
+/* Ajuste de escalas para que no se pisen */
+.rank-circle.gold { --s: 1.1; }
+.rank-circle.silver { --s: 1.05; }
+.rank-circle.bronze { --s: 1.05; }
+.rank-number {
+  transform: translateZ(20px); /* Hace que el número flote sobre el disco */
+  display: block;
+}
+
+
+
+/* --- Player & Deck Styles --- */
+.player-cell strong {
+  font-size: 1.05rem;
+  color: #212529;
+}
+
+.deck-badge {
+  background: #e9ecef;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: #495057;
+  font-weight: 500;
+}
+
+.score-cell {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #2d6a4f;
+  font-feature-settings: "tnum"; /* Monospaced numbers align better */
+}
+
+.text-right {
+  text-align: right;
+}
+
+/* --- Empty & Loading States --- */
+.empty-state {
+  text-align: center;
+  padding: 60px;
+  color: #adb5bd;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  color: #52b788;
+  font-weight: 600;
+}
+
+/* Simple Spinner */
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #d8f3dc;
+  border-top-color: #2d6a4f; /* Dark green spinner head */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 1. Estructura General y Contenedor */
+.calendar-wrapper {
+  transform-origin: top center;
+  margin-top: 10px;
+}
+
+.header-calendar-card {
+  color: #000000;
+}
+
+/* 2. Cabecera del Calendario (Mes y Días de la semana) */
+.header-calendar-card h5,
+::ng-deep .calendar-header-mini h5 {
+  color: #d8f3dc !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+
+::ng-deep .cal-month-view .cal-weekday-header {
+  color: #000000 !important;
+  font-weight: 700;
+  opacity: 1;
+}
+
+::ng-deep .cal-month-view .cal-weekday-header span {
+  color: #000000 !important;
+}
+
+/* 3. Celdas y Números (Base) */
+::ng-deep .cal-month-view .cal-day-cell {
+  min-height: 50px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+::ng-deep .cal-month-view .cal-cell-top {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  width: 100%;
+}
+
+::ng-deep .cal-month-view .cal-day-number {
+  color: #000000 !important;
+  font-size: 1.1rem;
+  font-weight: 600;
+  opacity: 1;
+  float: none !important;
+  margin: 0 !important;
+}
+
+/* Limpieza de elementos innecesarios de la librería */
+::ng-deep .cal-day-badge {
+  display: none !important;
+}
+
+::ng-deep .cal-month-view .cal-days {
+  border-color: #dee2e6;
+}
+
+/* 4. Estilos de los Días de Juego (is-match-day) */
+::ng-deep .is-match-day {
+  background-color: #C8E6C9 !important; /* Verde claro */
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s ease;
+}
+
+::ng-deep .cell-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+
+::ng-deep .match-time {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #000000;
+  margin-top: 2px;
+}
+
+/* 5. Lógica de Colores Prioritaria (Hoy y Coincidencias) */
+
+/* Hoy (sin juego) - Rojo suave */
+::ng-deep .cal-month-view .cal-day-cell.cal-today {
+  background-color: #FFEBEE !important;
+  font-size: 0.75rem;
+}
+
+::ng-deep .cal-month-view .cal-day-cell.cal-today .cal-day-number {
+  font-weight: 800 !important; /* Negrita por ser hoy */
+}
+
+/* Hoy + Juego (El ganador) - Verde intenso */
+::ng-deep .cal-month-view .cal-day-cell.cal-today .is-match-day {
+  background-color: #4CAF50 !important;
+  box-shadow: inset 0 0 0 2px #2E7D32, inset 0 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+/* Texto especial para Hoy + Juego */
+::ng-deep .cal-month-view .cal-day-cell.cal-today .is-match-day .cal-day-number,
+::ng-deep .cal-month-view .cal-day-cell.cal-today .is-match-day .match-time {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+
+.maps-link {
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 1px dashed #2e7d32;
+  transition: all 0.2s ease;
+}
+
+.maps-link:hover {
+  background-color: #e8f5e9; /* Fondo verde muy clarito al pasar el ratón */
+  border-bottom: 1px solid #1b5e20;
+}
+
+/* --- Standings Navigation --- */
+.standings-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8faf9;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #e9ecef;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+}
+
+.title-group {
+  text-align: center;
+  flex: 1;
+}
+
+.title-group h2 {
+  font-size: 1.5rem;
+  color: #1b4332;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  color: #6c757d;
+  margin: 4px 0 0 0;
+}
+
+/* --- Navigation Arrows --- */
+.nav-arrow {
+  background: #1b4332; /* Forest Green */
+  color: white;
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 10px rgba(27, 67, 50, 0.2);
+  user-select: none;
+}
+
+.nav-arrow:hover {
+  background: #2d6a4f;
+  transform: scale(1.1);
+  box-shadow: 0 6px 15px rgba(27, 67, 50, 0.3);
+}
+
+.nav-arrow:active {
+  transform: scale(0.92);
+}
+
+/* Opcional: Estilo para cuando no hay más jornadas (si decides deshabilitarlas) */
+.nav-arrow:disabled {
+  background: #e9ecef;
+  color: #adb5bd;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

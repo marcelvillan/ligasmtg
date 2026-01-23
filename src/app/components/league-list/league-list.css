@@ -1,0 +1,142 @@
+.splash-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 20px;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #f8faf9; /* Off-white, very clean */
+  min-height: 100vh;
+}
+
+.splash-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.splash-header h1 {
+  font-size: 3rem;
+  color: #1b4332; /* Deep forest green for text */
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 10px;
+}
+
+.splash-header p {
+  color: #52b788;
+  font-weight: 500;
+  font-size: 1.1rem;
+}
+
+/* Grid Layout */
+.league-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 30px;
+}
+
+/* The Card */
+.league-card {
+  background: #ffffff; /* White card */
+  border: 1px solid #e9ecef;
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+}
+
+.league-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(27, 67, 50, 0.1);
+  border-color: #b7e4c7;
+}
+
+/* Card Content Styles */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.format-badge {
+  background: #d8f3dc; /* Very light green */
+  color: #1b4332;
+  padding: 6px 12px;
+  margin-right: 4px;
+  border-radius: 50px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.league-card h3 {
+  color: #1b4332;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.card-body {
+  flex-grow: 1;
+  margin-bottom: 25px;
+}
+
+.store-name {
+  color: #40916c; /* Mid green */
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+
+.location-tag {
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #f1f3f5;
+  padding-top: 20px;
+}
+
+.players-count {
+  color: #2d6a4f;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Button Style */
+.btn-view {
+  background: #1b4332; /* Dark green button */
+  color: #ffffff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-view:hover {
+  background: #2d6a4f;
+  transform: scale(1.05);
+}
+.clickable-card {
+  cursor: pointer;
+  user-select: none; /* Prevents text highlighting when clicking fast */
+}
+
+/* Enhancing the hover since the whole area is active now */
+.league-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 24px rgba(27, 67, 50, 0.15);
+  border-color: #52b788; /* Highlight the border in your favorite green */
+}
+
+/* Ensure the button looks active but doesn't block the card click */
+.btn-view {
+  pointer-events: none; /* The card handles the click, button is just visual */
+}

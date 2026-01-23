@@ -1,0 +1,76 @@
+<div class="calendar-header-mini">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="btn-group">
+      <button
+        class="btn btn-sm btn-outline-primary"
+        mwlCalendarPreviousView
+        [view]="view"
+        [(viewDate)]="viewDate"
+      >
+        ‹
+      </button>
+      <button
+        class="btn btn-sm btn-outline-secondary"
+        mwlCalendarToday
+        [(viewDate)]="viewDate"
+      >
+        Hoy
+      </button>
+      <button
+        class="btn btn-sm btn-outline-primary"
+        mwlCalendarNextView
+        [view]="view"
+        [(viewDate)]="viewDate"
+      >
+        ›
+      </button>
+    </div>
+    <h5 class="m-0 text-dark">{{ viewDate | calendarDate:(view + 'ViewTitle'):'es' }}</h5>
+  </div>
+</div>
+
+<ng-template #customCellTemplate let-day="day" let-locale="locale">
+  <div class="cal-cell-top" [class.is-match-day]="day.events.length > 0">
+    <div class="cell-content-wrapper">
+      <span class="cal-day-number">
+        {{ day.date | calendarDate:'monthViewDayNumber':locale }}
+      </span>
+      
+      @if (day.events.length > 0 && schedule) {
+        <span class="match-time">{{ schedule.time.split(':').slice(0, 2).join(':') }}</span>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<div [ngSwitch]="view">
+  <mwl-calendar-month-view
+    *ngSwitchCase="CalendarView.Month"
+    [viewDate]="viewDate"
+    [events]="events"
+    [refresh]="refresh"
+    [cellTemplate]="customCellTemplate"
+    [activeDayIsOpen]="false"
+    locale="es"
+    [weekStartsOn]="1"
+  >
+  </mwl-calendar-month-view>
+  
+  <mwl-calendar-week-view
+    *ngSwitchCase="CalendarView.Week"
+    [viewDate]="viewDate"
+    [events]="events"
+    [refresh]="refresh"
+    locale="es"
+  >
+  </mwl-calendar-week-view>
+  
+  <mwl-calendar-day-view
+    *ngSwitchCase="CalendarView.Day"
+    [viewDate]="viewDate"
+    [events]="events"
+    [refresh]="refresh"
+    locale="es"
+  >
+  </mwl-calendar-day-view>
+</div>
