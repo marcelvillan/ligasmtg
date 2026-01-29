@@ -1,0 +1,42 @@
+<div class="modal-overlay">
+  <div class="onboarding-card">
+    <div class="modal-header">
+      <div class="mana-icon-circle">🌳</div>
+      <h2>Registro de Duelista</h2>
+      <p class="subtitle">Vinculado a: {{ userService.userEmail() }}</p>
+    </div>
+
+    <div class="modal-body">
+      <label for="username">Nombre de Jugador</label>
+      <div class="input-group">
+        <input 
+          id="username"
+          type="text" 
+          [(ngModel)]="tempName" 
+          placeholder="Ej: GolgariPro_99" 
+          maxlength="20"
+          [class.input-error]="nameError()"
+          (input)="nameError.set(null)"
+          (keyup.enter)="tempName.length >= 3 && savePlayerName()"
+        >
+        
+        @if (nameError()) {
+          <p class="error-text">{{ nameError() }}</p>
+        } @else {
+          <small>Este nombre será público en los Leaderboards.</small>
+          <small>Usa el mismo nombre que en la app de companion.</small>
+        }
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button 
+        class="confirm-btn" 
+        [disabled]="!tempName || tempName.length < 3 || nameError()" 
+        (click)="savePlayerName()"
+      >
+        Unirse a la Red
+      </button>
+    </div>
+  </div>
+</div>

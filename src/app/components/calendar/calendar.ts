@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { startOfDay, addDays, startOfYear, endOfYear, setDay, getDay } from 'date-fns';
+import { startOfDay, addDays, startOfYear, endOfYear, getDay } from 'date-fns';
 import { Subject } from 'rxjs';
 import { CalendarEvent, CalendarView, CalendarModule } from 'angular-calendar';
 import { CommonModule } from '@angular/common';
@@ -12,9 +12,9 @@ import { CommonModule } from '@angular/common';
   styles: [`h5 { font-weight: bold; }`]
 })
 export class CalendarComponent implements OnChanges {
-  // Receive the schedule from the parent
   @Input() schedule: any;
-  locale: string = 'es'; // Set default locale
+  
+  locale: string = 'es';
   view: CalendarView = CalendarView.Month;
   CalendarView = CalendarView;
   viewDate: Date = new Date();
@@ -22,31 +22,67 @@ export class CalendarComponent implements OnChanges {
   events: CalendarEvent[] = [];
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['schedule'] && this.schedule) {
+    if (changes['schedule']) {
       this.generateRecurringEvents();
     }
   }
 
-generateRecurringEvents() {
-  this.events = [];
-  const targetDay = this.schedule.dayOfWeek; 
-  
-  let current = startOfYear(new Date());
-  const end = endOfYear(new Date());
+  generateRecurringEvents() {
+    this.events = [];
+    if (!this.schedule) return;
 
-  while (getDay(current) !== targetDay) {
-    current = addDays(current, 1);
+    const targetDay = (this.schedule.dayOfWeek !== null && this.schedule.dayOfWeek !== undefined) 
+                      ? Number(this.schedule.dayOfWeek) 
+                      : null;
+    
+    const startLimit = this.schedule.startDate ? new Date(this.schedule.startDate) : startOfYear(this.viewDate);
+    const endLimit = this.schedule.endDate ? new Date(this.schedule.endDate) : endOfYear(this.viewDate);
+
+    const excludedTimestamps = (this.schedule.excludedDates || []).map((dateStr: string) => 
+      startOfDay(new Date(dateStr)).getTime()
+    );
+
+    // 1. Generar recurrentes (Días normales - VERDE)
+    if (targetDay !== null) {
+      let current = new Date(startLimit);
+      
+      // Buscar el primer día de la semana que encaje
+      let safety = 0;
+      while (getDay(current) !== targetDay && safety < 7) {
+        current = addDays(current, 1);
+        safety++;
+      }
+
+      while (current <= endLimit) {
+        if (!excludedTimestamps.includes(startOfDay(current).getTime())) {
+          this.addEvent(current, this.schedule.time, 'normal'); 
+        }
+        current = addDays(current, 7);
+      }
+    }
+
+    // 2. Añadir días adicionales (Días extra - AZUL)
+    if (this.schedule.additionalDates && Array.isArray(this.schedule.additionalDates)) {
+      this.schedule.additionalDates.forEach((item: any) => {
+        const extraDate = new Date(item.date);
+        const specificTime = item.time || this.schedule.time;
+        this.addEvent(extraDate, specificTime, 'extra');
+      });
+    }
+
+    this.refresh.next();
   }
 
-  while (current <= end) {
+  private addEvent(date: Date, time: string | null, type: 'normal' | 'extra' = 'normal') {
     this.events.push({
-      start: startOfDay(new Date(current)),
-      title: 'Match Day', // Title doesn't matter now as it's hidden
-      allDay: true
+      start: startOfDay(new Date(date)),
+      title: 'Match Day',
+      allDay: true,
+      color: {
+        primary: type === 'normal' ? '#2ecc71' : '#3498db',
+        secondary: type === 'normal' ? '#e8f5e9' : '#e1f5fe'
+      },
+      meta: { time, type }
     });
-    current = addDays(current, 7);
   }
-  
-  this.refresh.next();
-}
 }

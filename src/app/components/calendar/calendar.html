@@ -30,14 +30,20 @@
 </div>
 
 <ng-template #customCellTemplate let-day="day" let-locale="locale">
-  <div class="cal-cell-top" [class.is-match-day]="day.events.length > 0">
+  <div class="cal-cell-top" 
+       [class.is-match-day]="day.events.length > 0"
+       [style.background-color]="day.events.length > 0 ? day.events[0].color?.secondary : ''"
+       [style.border-bottom-color]="day.events.length > 0 ? day.events[0].color?.primary : ''">
+    
     <div class="cell-content-wrapper">
       <span class="cal-day-number">
         {{ day.date | calendarDate:'monthViewDayNumber':locale }}
       </span>
       
-      @if (day.events.length > 0 && schedule) {
-        <span class="match-time">{{ schedule.time.split(':').slice(0, 2).join(':') }}</span>
+      @if (day.events.length > 0 && day.events[0].meta?.time) {
+        <span class="match-time" [style.color]="day.events[0].color?.primary">
+          {{ day.events[0].meta.time.split(':').slice(0, 2).join(':') }}
+        </span>
       }
     </div>
   </div>

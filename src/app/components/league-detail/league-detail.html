@@ -16,7 +16,33 @@
           </span>
         </div>
         
-        <h1>{{ league.name }}</h1>
+        <div class="title-action-row">
+          <h1>{{ league.name }}</h1>
+
+          <div class="action-bar-inline">
+            @if (!userService.currentUser()) {
+              <button class="btn-join-sm" (click)="joinLeague()">
+                <span class="icon">✨</span> ¡Me apunto!
+              </button>
+            } @else {
+              @if (isJoined()) {
+                <button 
+                  class="btn-joined-sm" 
+                  (mouseenter)="hoverLeave = true" 
+                  (mouseleave)="hoverLeave = false"
+                  (click)="leaveLeague()"
+                  [class.danger]="hoverLeave">
+                  <span class="icon">{{ hoverLeave ? '❌' : '✅' }}</span>
+                  {{ hoverLeave ? 'Desapuntarse' : 'Inscrito' }}
+                </button>
+              } @else {
+                <button class="btn-join-sm" (click)="joinLeague()">
+                  <span class="icon">✨</span> ¡Me apunto!
+                </button>
+              }
+            }
+          </div>
+        </div>
         
         <div class="meta-info">
           <p class="meta-item">
@@ -33,10 +59,15 @@
               </svg>
             </a>
           </p>
-          <p class="meta-item">
+<p class="meta-item">
   <span class="icon">⏰</span> 
   <strong>Horario:</strong> 
-  {{ daysOfWeek[league.schedule?.dayOfWeek || 0] }} a las {{ formatTime(league.schedule?.time) }}
+  
+  @if (league.schedule?.dayOfWeek !== null && league.schedule?.dayOfWeek !== undefined && league.schedule?.time) {
+    {{ daysOfWeek[league.schedule.dayOfWeek] }} a las {{ formatTime(league.schedule.time) }}
+  } @else {
+    Aún sin definir
+  }
 </p>
         </div>
 

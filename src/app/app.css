@@ -1,0 +1,36 @@
+.main-footer {
+    width: 100%;
+    padding: 20px 0;
+    margin-top: 50px;
+    border-top: 1px solid #e0e0e0;
+    background-color: #f9f9f9; /* O el color oscuro de tu web */
+    text-align: center;
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.footer-content a {
+    color: #2d6a4f; /* Tu verde MTG */
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.footer-content a:hover {
+    text-decoration: underline;
+}
+.main-footer {
+    position: relative; /* Lo saca del flujo estático */
+    z-index: 99;        /* Lo pone por encima de otras capas */
+}
+
+.main-footer a {
+    cursor: pointer;    /* Fuerza a que salga la manita del ratón */
+    display: inline-block; 
+    position: relative;
+    z-index: 100;
+}

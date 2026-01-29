@@ -1,131 +1,127 @@
 :host {
-  display: block;
-  width: 100%;
+  --primary-green: #2ecc71;
+  --mana-green-dark: #05140a;      
+  --mana-green-mid: #0a1f12;       
+  --text-dim: #a0a0a0;
+  --border-green: rgba(46, 204, 113, 0.25); 
 }
 
 .glass-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 5%;
+  padding: 0 2rem;
   height: 70px;
-  background: #0b1a13; /* Very dark forest green/black */
-  border-bottom: 2px solid #2d6a4f;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(135deg, var(--mana-green-mid) 0%, var(--mana-green-dark) 100%);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--border-green);
   position: sticky;
   top: 0;
   z-index: 1000;
+  color: white;
 }
 
-/* Logo Section */
-.logo-container {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
+/* --- LOGO --- */
+.logo-container { display: flex; align-items: center; gap: 12px; }
 .logo-hex {
-  background: #40916c;
-  color: #0b1a13;
+  background: var(--primary-green);
+  color: var(--mana-green-dark);
   font-weight: 900;
-  padding: 5px 8px;
+  padding: 5px 12px;
   clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
-  font-size: 0.8rem;
+}
+.brand-name { font-weight: 800; color: #fff; display: block; }
+.brand-sub { font-size: 0.65rem; color: var(--primary-green); font-weight: 700; display: block; }
+
+
+@keyframes pulse-glow-vibrant {
+  0% { 
+    transform: scale(0.9); 
+    box-shadow: 0 0 0px var(--primary-green); 
+  }
+  50% { 
+    transform: scale(1.2); 
+    box-shadow: 0 0 15px var(--primary-green), 0 0 5px white; 
+  }
+  100% { 
+    transform: scale(0.9); 
+    box-shadow: 0 0 0px var(--primary-green); 
+  }
 }
 
-.brand-name {
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 1.4rem;
-  letter-spacing: 2px;
-  display: block;
-  line-height: 1;
-}
-
-.brand-sub {
-  color: #52b788;
-  font-size: 0.65rem;
-  letter-spacing: 4px;
-  font-weight: 600;
-}
-
-/* Status Pill */
-.status-pill {
-  background: rgba(82, 183, 136, 0.1);
-  border: 1px solid rgba(82, 183, 136, 0.3);
-  padding: 6px 14px;
-  border-radius: 20px;
-  color: #52b788;
-  font-size: 0.7rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pulse-dot {
-  width: 6px;
-  height: 6px;
-  background: #52b788;
-  border-radius: 50%;
-  box-shadow: 0 0 8px #52b788;
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% { opacity: 1; }
-  50% { opacity: 0.3; }
-  100% { opacity: 1; }
-}
-
-/* Navigation */
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.nav-link {
-  color: #d8f3dc;
-  text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 500;
-  transition: color 0.2s;
-}
-
-.nav-link:hover {
-  color: #52b788;
-}
-
-.divider {
-  width: 1px;
-  height: 20px;
-  background: #2d6a4f;
-}
+/* --- DERECHA --- */
+.header-right { display: flex; align-items: center; gap: 1.2rem; }
+.nav-link { color: var(--text-dim); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+.nav-link:hover { color: var(--primary-green); }
+.divider { width: 1px; height: 24px; background: var(--border-green); }
 
 .auth-btn {
-  padding: 8px 18px;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.auth-btn.login {
-  background: transparent;
-  border: 1px solid #40916c;
-  color: #40916c;
+.auth-btn.google-login { background: #fff; color: #1a1a1a; }
+.google-icon { width: 18px; height: 18px; }
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-green);
 }
 
-.auth-btn.join {
-  background: #40916c;
-  border: 1px solid #40916c;
-  color: white;
-  box-shadow: 0 0 15px rgba(64, 145, 108, 0.3);
+.auth-btn.logout-btn {
+  background: rgba(231, 77, 60, 0.253);
+  color: #ff5c5c;
+  border: 1px solid rgba(231, 77, 60, 0.452);
 }
 
-.auth-btn.join:hover {
-  background: #52b788;
-  transform: scale(1.05);
+.user-session {
+  display: flex;
+  align-items: center;
+  gap: 12px; /* Espacio horizontal entre el nombre y el botón */
+}
+
+/* Opcional: Ajustar el margen del botón de logout para que no pegue con el divisor */
+.logout-btn {
+  margin-left: 4px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer; /* Cambia el cursor a la mano */
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Transición suave */
+    padding: 8px;
+    border-radius: 8px;
+    user-select: none; /* Evita que el texto se seleccione al hacer clic */
+}
+
+/* Efecto al pasar el ratón (Hover) */
+.header-left:hover {
+    transform: translateY(-2px) scale(1.02); /* Se eleva y crece un poco */
+    background-color: rgba(45, 106, 79, 0.1); /* Un fondo verde muy sutil */
+    filter: brightness(1.2); /* Brillo para resaltar el logo */
+}
+
+/* Efecto al hacer clic (Active) */
+.header-left:active {
+    transform: translateY(0) scale(0.98); /* Se hunde un poco al pulsar */
+    transition: all 0.1s;
+}
+
+/* Opcional: Si tienes texto dentro, que cambie a tu verde MTG */
+.header-left:hover span {
+    color: #2d6a4f;
 }

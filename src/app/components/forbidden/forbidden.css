@@ -1,0 +1,53 @@
+.forbidden-container {
+  height: 75vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
+
+.error-card {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 4rem;
+  border-radius: 12px;
+  border: 1px solid rgba(231, 76, 60, 0.2);
+  backdrop-filter: blur(15px);
+  max-width: 400px;
+}
+
+.error-icon {
+  font-size: 5rem;
+  display: block;
+  margin-bottom: 1.5rem;
+  filter: drop-shadow(0 0 10px rgba(231, 76, 60, 0.5));
+}
+
+h1 {
+  color: #e74c3c;
+  margin-bottom: 1rem;
+  font-size: 2.5rem;
+  font-weight: 800;
+}
+
+p {
+  color: #a0a0a0;
+  line-height: 1.6;
+}
+
+.back-btn {
+  margin-top: 2.5rem;
+  background: #2ecc71;
+  color: #000;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 4px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.back-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}

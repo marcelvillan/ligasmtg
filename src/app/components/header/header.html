@@ -1,5 +1,5 @@
 <header class="glass-header">
-  <div class="header-left">
+  <div routerLink="/" class="header-left">
     <div class="logo-container">
       <div class="logo-hex">MTG</div>
       <div class="logo-text">
@@ -9,17 +9,30 @@
     </div>
   </div>
 
-  <div class="header-center">
-    <div class="status-pill">
-      <span class="pulse-dot"></span>
-      LEAGUES LIVE
-    </div>
-  </div>
+ 
 
   <nav class="header-right">
-    <a href="#" class="nav-link">Leaderboards</a>
     <div class="divider"></div>
-    <button class="auth-btn login">Sign In</button>
-    <button class="auth-btn join">Join League</button>
+
+    @if (!authenticated()) {
+      <button class="auth-btn google-login" (click)="login()">
+        <img src="https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg" alt="Google" class="google-icon">
+        Entra con Google
+      </button>
+    } @else {
+      <div class="user-session">
+        <div class="user-badge">
+          @if (isAdmin) { 
+            <span class="admin-shield" title="Administrator">🛡️</span> 
+          }
+          <span class="user-name">
+            {{ userService.currentUser()?.username || 'Sin Registro' }}
+          </span>
+        </div>
+        <button class="auth-btn logout-btn" (click)="logout()">
+          Salir
+        </button>
+      </div>
+    }
   </nav>
 </header>

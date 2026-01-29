@@ -56,7 +56,6 @@
   gap: 12px;
   margin-bottom: 15px;
 }
-
 .badge {
   background: #52b788;
   color: #081c15;
@@ -66,8 +65,13 @@
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-}
 
+  /* --- AÑADIDO PARA CENTRADO PERFECTO --- */
+  display: inline-flex;    /* Mantiene el badge en línea pero activa flexbox */
+  align-items: center;     /* Centra verticalmente */
+  justify-content: center; /* Centra horizontalmente */
+  line-height: 1;          /* Resetea la altura de línea para evitar desplazamientos */
+}
 .status-indicator {
   background: rgba(255, 255, 255, 0.2);
   padding: 6px 14px;
@@ -137,7 +141,7 @@ table {
 }
 
 th {
-  background: #f8faf9;
+  background: #e7e9e8;
   text-align: left;
   padding: 18px 25px;
   color: #6c757d;
@@ -487,7 +491,7 @@ tr:last-child td {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #f8faf9;
+  background: #e2dede;
   padding: 20px;
   border-radius: 16px;
   border: 1px solid #e9ecef;
@@ -547,4 +551,281 @@ tr:last-child td {
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+}
+/* Contenedor de la barra de acción */
+.action-bar {
+  margin-top: 2rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+/* Botón base (Me apunto / Estado inicial) */
+.btn-join-sm {
+  /* Un amarillo vibrante tirando a dorado */
+  background: linear-gradient(145deg, #ffea00, #fcc200);
+  color: #1a1a1a; /* Texto oscuro para contraste */
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  /* Brillo sutil amarillo */
+  box-shadow: 0 4px 15px rgba(252, 194, 0, 0.3);
+}
+
+.btn-join-sm:hover {
+  background: linear-gradient(145deg, #fff200, #ffcc00);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(252, 194, 0, 0.5);
+}
+
+/* Botón cuando ya estás inscrito */
+.btn-joined {
+  background: #1b4332; /* Verde muy oscuro */
+  color: #95d5b2;
+  border: 1px solid #2d6a4f;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px; /* Evita que el botón cambie de tamaño al cambiar el texto */
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+/* Estado Peligro (cuando haces hover para desapuntarte) */
+.btn-joined.danger {
+  background: #641212 !important;
+  color: #ffcfcf !important;
+  border-color: #a71d1d !important;
+  box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Animación de los iconos */
+.btn-join .icon, .btn-joined .icon {
+  font-size: 1.2rem;
+  transition: transform 0.2s ease;
+}
+
+.btn-join:hover .icon {
+  transform: scale(1.2) rotate(10deg);
+}
+
+.btn-joined.danger .icon {
+  animation: shake 0.5s infinite;
+}
+
+@keyframes shake {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(5deg); }
+  50% { transform: rotate(0eg); }
+  75% { transform: rotate(-5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* --- Alineación de Título y Botón --- */
+.title-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Título a la izquierda, botón a la derecha */
+  gap: 2rem;
+  margin-bottom: 25px;
+}
+
+.title-action-row h1 {
+  font-size: 3rem;
+  margin: 0; /* Eliminado el margen inferior para alineación vertical */
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.action-bar-inline {
+  display: flex;
+  align-items: center;
+}
+
+/* --- Botones Compactos (Versión Título) --- */
+.btn-join-sm, .btn-joined-sm {
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  border: none;
+}
+
+.btn-join-sm {
+  /* Un amarillo vibrante tirando a dorado */
+  background: linear-gradient(145deg, #ffea00, #fcc200);
+  color: #1a1a1a; /* Texto oscuro para contraste */
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  /* Brillo sutil amarillo */
+  box-shadow: 0 4px 15px rgba(252, 194, 0, 0.3);
+}
+
+.btn-join-sm:hover {
+  background: linear-gradient(145deg, #fff200, #ffcc00);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(252, 194, 0, 0.5);
+}
+
+/* Estado: Ya inscrito */
+.btn-joined-sm {
+  background: #1b4332;
+  color: #95d5b2;
+  border: 1px solid #2d6a4f;
+  min-width: 170px;
+  justify-content: center;
+}
+
+/* Estado: Peligro (Hover para desapuntarse) */
+.btn-joined-sm.danger {
+  background: #641212 !important;
+  color: #ffcfcf !important;
+  border-color: #a71d1d !important;
+  box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+}
+
+/* Animaciones de iconos */
+.btn-join-sm:hover .icon {
+  transform: scale(1.2) rotate(10deg);
+}
+
+.btn-joined-sm.danger .icon {
+  animation: shake 0.5s infinite;
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(5deg); }
+  75% { transform: rotate(-5deg); }
+}
+
+/* --- Layout & Sections (Limpieza) --- */
+.detail-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #212529;
+}
+
+.league-header {
+  background: linear-gradient(135deg, #1b4332 0%, #081c15 100%);
+  color: white;
+  padding: 40px;
+  border-radius: 20px;
+  margin-bottom: 40px;
+  box-shadow: 0 15px 35px rgba(27, 67, 50, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.meta-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-top: 10px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  color: #b7e4c7;
+}
+
+/* --- Rank Circles (Optimizado) --- */
+.rank-circle {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 800;
+  background: #f1f3f5;
+  color: #495057;
+  margin: 0 auto;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+  transform: scale(var(--s, 1)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+
+.rank-circle.gold { --s: 1.1; background: linear-gradient(145deg, #ffd700, #ffb300); color: #5c4500; box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+.rank-circle.silver { --s: 1.05; background: linear-gradient(145deg, #ffffff, #c0c0c0); box-shadow: 0 0 15px rgba(192, 192, 192, 0.4); }
+.rank-circle.bronze { --s: 1.05; background: linear-gradient(145deg, #ffbd7a, #cd7f32); box-shadow: 0 0 15px rgba(205, 127, 50, 0.4); }
+
+/* --- Responsividad --- */
+@media (max-width: 768px) {
+  .title-action-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  
+  .league-header h1 {
+    font-size: 2.2rem;
+  }
+}
+
+/* Estilo base para cualquier día con evento */
+.is-match-day {
+  background-color: rgba(46, 204, 113, 0.08) !important; /* Fondo verde muy sutil */
+  border-bottom: 3px solid #2ecc71 !important; /* Borde verde */
+  transition: all 0.2s ease;
+}
+
+.is-match-day .match-time {
+  color: #27ae60;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Estilo específico para días EXTRA (Sobrescribe el verde por Azul) */
+.is-extra-day {
+  background-color: rgba(52, 152, 219, 0.1) !important; /* Fondo azul sutil */
+  border-bottom: 3px solid #3498db !important; /* Borde azul */
+}
+
+.is-extra-day .match-time {
+  color: #2980b9 !important;
+}
+
+/* Efecto hover opcional para que se vea interactivo */
+.cal-cell-top:hover {
+  background-color: rgba(0, 0, 0, 0.03) !important;
 }

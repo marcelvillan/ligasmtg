@@ -3,3 +3,14 @@
 <main class="main-content">
   <router-outlet></router-outlet>
 </main>
+
+<footer class="main-footer">
+  <div class="footer-content">
+    <span>&copy; 2026 LigasMTG</span>
+    <a routerLink="/privacy">Política de Privacidad</a>
+  </div>
+</footer>
+
+@if (userService.showOnboarding()) {
+  <app-onboarding-modal />
+}

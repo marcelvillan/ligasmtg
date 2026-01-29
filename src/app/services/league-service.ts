@@ -3,13 +3,15 @@ import { HttpClient } from '@angular/common/http';
 import { League, LeagueDetail } from '../models/league-model';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 
+import { environment } from '../../environments/environment';
+
 @Injectable({
   providedIn: 'root'
 })
 export class LeagueService {
   private http = inject(HttpClient);
   // Cambia esta URL si tu servidor de Node usa otro puerto
-  private apiUrl = 'http://localhost:3000/api/leagues';
+  private apiUrl = environment.apiUrl+'/leagues';
 
   // Obtiene la lista simplificada para el Grid (Home Page)
 getLeaguesList(): Observable<League[]> {

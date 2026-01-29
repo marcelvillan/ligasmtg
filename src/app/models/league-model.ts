@@ -17,12 +17,15 @@ export interface LeagueDetail extends League {
   responsible?: string;
   entry_fee?: number | string;
   schedule?: {
-    time: string;
-    dayOfWeek: number;
+    time: string | null;
+    dayOfWeek: number | null; // Cambiado a null para evitar bloqueos
+    startDate?: string;       // Formato ISO "YYYY-MM-DD"
+    endDate?: string;         // Formato ISO "YYYY-MM-DD"
+    excludedDates?: string[]; // Array de fechas festivas
+    additionalDates?: string[]; // Array de cambios de día o recuperaciones
   };
-  rounds: LeagueRound[]; // Renombrado a LeagueRound para coincidir con el Componente
+  rounds: LeagueRound[];
 }
-
 export interface LeagueRound {
   roundNumber: number;
   date: string;

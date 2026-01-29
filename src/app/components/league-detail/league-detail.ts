@@ -1,9 +1,13 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import Keycloak from 'keycloak-js';
 import { LeagueService } from '../../services/league-service';
-import { LeagueDetail, LeagueRound, RoundResult } from '../../models/league-model';
+import { UserService } from '../../services/user-service';
 import { CalendarComponent } from '../calendar/calendar';
+import confetti from 'canvas-confetti';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-league-detail',
@@ -16,10 +20,16 @@ export class LeagueDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private leagueService = inject(LeagueService);
   private cdr = inject(ChangeDetectorRef);
+  private http = inject(HttpClient);
+  private keycloak = inject(Keycloak);
+  public readonly userService = inject(UserService);
 
   public league: any = null;
   public currentView: 'general' | 'round' = 'general';
   public currentRoundIndex: number = -1;
+  public hoverLeave = false;
+
+  public daysOfWeek: string[] = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -28,25 +38,74 @@ export class LeagueDetailComponent implements OnInit {
         next: (data) => {
           this.league = data;
           this.cdr.detectChanges();
-          console.log(data)
         },
         error: (err) => console.error('Fetch error:', err)
       });
     }
   }
 
-  public daysOfWeek: string[] = [
-  'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
-];
+  // LOGICA DE INSCRIPCIÓN
+  isJoined(): boolean {
+    const user = this.userService.currentUser();
+    if (!user || !this.league) return false;
+    // Comprueba si el ID de la liga está en el array del usuario
+    return user.joined_leagues?.includes(this.league.id);
+  }
 
-// Función para limpiar el tiempo (quitar segundos)
-formatTime(time: string | undefined): string {
-  if (!time) return '--:--';
-  // Si viene como "18:00:00", nos quedamos con "18:00"
-  return time.split(':').slice(0, 2).join(':');
+joinLeague(): void {
+  // 1. LOGIN DIRECTO A GOOGLE (Saltando Keycloak)
+  if (!this.keycloak.authenticated) {
+    this.keycloak.login({
+      idpHint: 'google', // <--- Esto hace la magia
+      redirectUri: window.location.href 
+    });
+    return;
+  }
+
+  const user = this.userService.currentUser();
+
+  // 2. Si está autenticado pero el service aún no tiene datos de DB
+  if (!user) {
+    // En lugar de abrir el modal, forzamos un check por si acaso
+    this.userService.checkRegistration();
+    return;
+  }
+
+  // 3. Si tiene usuario pero NO está registrado en nuestra DB (nombre vacío)
+  if (!user.uid) {
+    this.userService.showOnboarding.set(true);
+    return;
+  }
+
+  // 4. Proceso de inscripción normal
+  this.http.patch(`${environment.apiUrl}/users/${user.uid}/join`, { 
+    leagueId: this.league.id 
+  }).subscribe({
+    next: (updatedUser: any) => {
+      this.userService.currentUser.set(updatedUser);
+      this.lanzarConfeti();
+    },
+    error: (err) => console.error('Error al unirse:', err)
+  });
 }
+  leaveLeague(): void {
+    const user = this.userService.currentUser();
+    if (!user) return;
 
-  // RE-AÑADIDO: Getter para que el HTML no de error en la línea 78
+    if (confirm(`¿Seguro que quieres desapuntarte de ${this.league.name}?`)) {
+      this.http.patch(`${environment.apiUrl}/users/${user.uid}/leave`, { 
+        leagueId: this.league.id 
+      }).subscribe({
+        next: (updatedUser: any) => {
+          this.userService.currentUser.set(updatedUser);
+          this.hoverLeave = false;
+        },
+        error: (err) => console.error('Error al desapuntarse:', err)
+      });
+    }
+  }
+
+  // NAVEGACIÓN Y TABLAS
   get selectedRound(): any | null {
     if (!this.league || this.currentView === 'general') return null;
     return this.league.rounds?.[this.currentRoundIndex] || null;
@@ -54,7 +113,6 @@ formatTime(time: string | undefined): string {
 
   get displayedStandings(): any[] {
     if (!this.league || !this.league.rounds) return [];
-
     const totalsMap = new Map<string, number>();
     
     this.league.rounds.forEach((round: any) => {
@@ -71,7 +129,6 @@ formatTime(time: string | undefined): string {
           const allResults = this.league.rounds
             .flatMap((r: any) => r.results || [])
             .filter((r: any) => (r.player_name || r.playerName) === name);
-          
           return {
             playerName: name,
             deck: allResults[allResults.length - 1]?.deck || '---',
@@ -83,7 +140,6 @@ formatTime(time: string | undefined): string {
 
     const currentRound = this.league.rounds[this.currentRoundIndex];
     if (!currentRound) return [];
-
     return (currentRound.results || []).map((res: any) => ({
       playerName: res.player_name || res.playerName,
       deck: res.deck,
@@ -91,6 +147,14 @@ formatTime(time: string | undefined): string {
       totalPoints: totalsMap.get(res.player_name || res.playerName) || 0
     }));
   }
+
+  // HELPERS VISUALES
+formatTime(time: string | null | undefined): string {
+  // Si es null, undefined o un string vacío, salimos rápido
+  if (!time || typeof time !== 'string') return '--:--';
+  
+  return time.split(':').slice(0, 2).join(':');
+}
 
   nextView(): void {
     if (!this.league?.rounds?.length) return;
@@ -117,7 +181,6 @@ formatTime(time: string | undefined): string {
       this.currentRoundIndex = -1;
     }
   }
-  
 
   getMapsUrl(): string {
     if (!this.league) return '#';
@@ -142,5 +205,36 @@ formatTime(time: string | undefined): string {
     el.style.setProperty('--ry', '0deg');
     el.style.setProperty('--sx', '50%');
     el.style.setProperty('--sy', '50%');
+  }
+  private lanzarConfeti() {
+    const duration = 3 * 1000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+    const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+
+    const interval: any = setInterval(() => {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      const particleCount = 50 * (timeLeft / duration);
+      
+      // Dos explosiones laterales para un efecto más épico
+      confetti({
+        ...defaults,
+        particleCount,
+        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+        colors: ['#ffea00', '#52b788', '#ffffff'] // Amarillo, Verde y Blanco
+      });
+      confetti({
+        ...defaults,
+        particleCount,
+        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+        colors: ['#ffea00', '#52b788', '#ffffff']
+      });
+    }, 250);
   }
 }

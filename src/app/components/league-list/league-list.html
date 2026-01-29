@@ -1,11 +1,11 @@
 <div class="splash-container">
   <header class="splash-header">
     <h1>LigasMTG</h1>
-    <p>Leagues found: {{ leagues.length }}</p>
+    <p>Ligas activas: {{ leagues().length }}</p>
   </header>
 
   <section class="league-grid">
-    @for (league of leagues; track league.id) {
+    @for (league of leagues(); track league.id) {
       <div class="league-card clickable-card" (click)="goToDetails(league.id)">
         
         <div class="card-header">
@@ -20,10 +20,12 @@
         </div>
 
         <div class="card-footer">
-          <span class="entry-fee">💰 {{ league.entry_fee || 'Gratis' }}</span>
+          <span class="players-count">
+            👥 {{ league.player_count || 0 }} Asistentes
+          </span>
           <button class="btn-view">Details</button>
         </div>
-        
+                
       </div>
     } @empty {
       <div class="empty-msg">
