@@ -1,13 +1,26 @@
 @if (league) {
 <div class="detail-wrapper">
-  
+
   <nav class="detail-nav">
     <a routerLink="/" class="back-link">← Volver a todas las ligas</a>
   </nav>
 
+  @if (league.announcement && isVisible) {
+    <div class="announcement-card-top">
+      <div class="card-content">
+        <div class="alert-header">
+          <span class="alert-badge">AVISO</span>
+          <button class="close-x" (click)="isVisible = false">×</button>
+        </div>
+        <div class="alert-body">
+          <p>{{ league.announcement }}</p>
+        </div>
+      </div>
+    </div>
+  }
+
   <header class="league-header">
     <div class="header-flex-content">
-      
       <div class="header-main">
         <div class="header-top">
           <span class="badge">{{ league.format }}</span>
@@ -18,7 +31,6 @@
         
         <div class="title-action-row">
           <h1>{{ league.name }}</h1>
-
           <div class="action-bar-inline">
             @if (!userService.currentUser()) {
               <button class="btn-join-sm" (click)="joinLeague()">
@@ -26,12 +38,11 @@
               </button>
             } @else {
               @if (isJoined()) {
-                <button 
-                  class="btn-joined-sm" 
-                  (mouseenter)="hoverLeave = true" 
-                  (mouseleave)="hoverLeave = false"
-                  (click)="leaveLeague()"
-                  [class.danger]="hoverLeave">
+                <button class="btn-joined-sm" 
+                        (mouseenter)="hoverLeave = true" 
+                        (mouseleave)="hoverLeave = false"
+                        (click)="leaveLeague()"
+                        [class.danger]="hoverLeave">
                   <span class="icon">{{ hoverLeave ? '❌' : '✅' }}</span>
                   {{ hoverLeave ? 'Desapuntarse' : 'Inscrito' }}
                 </button>
@@ -46,45 +57,33 @@
         
         <div class="meta-info">
           <p class="meta-item">
-            <span class="icon">🏢</span> 
-            <strong>Tienda:</strong> {{ league.store }}
+            <span class="icon">🏢</span> <strong>Tienda:</strong> {{ league.store }}
           </p>
           <p class="meta-item">
-            <span class="icon">📍</span> 
-            <strong>Ubicación:</strong> 
-            <a [href]="getMapsUrl()" target="_blank" class="maps-link">
+            <span class="icon">📍</span> <strong>Ubicación:</strong> 
+            <a [href]="league.maps_url ? league.maps_url : getMapsUrl()" target="_blank" class="maps-link">
               {{ league.location }}, {{ league.city }}
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="maps-icon" viewBox="0 0 16 16">
                 <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
               </svg>
             </a>
           </p>
-<p class="meta-item">
-  <span class="icon">⏰</span> 
-  <strong>Horario:</strong> 
-  
-  @if (league.schedule?.dayOfWeek !== null && league.schedule?.dayOfWeek !== undefined && league.schedule?.time) {
-    {{ daysOfWeek[league.schedule.dayOfWeek] }} a las {{ formatTime(league.schedule.time) }}
-  } @else {
-    Aún sin definir
-  }
-</p>
+          <p class="meta-item">
+            <span class="icon">⏰</span> <strong>Horario:</strong> 
+            @if (league.schedule?.dayOfWeek !== null && league.schedule?.dayOfWeek !== undefined && league.schedule?.time) {
+              {{ daysOfWeek[league.schedule.dayOfWeek] }} a las {{ formatTime(league.schedule.time) }}
+            } @else { Aún sin definir }
+          </p>
         </div>
 
         <div class="meta-info">
           <p class="meta-item">
-            <span class="icon">👤</span> 
-            <strong>Responsable:</strong> 
-            {{ league.responsible || league.store }}
+            <span class="icon">👤</span> <strong>Responsable:</strong> {{ league.responsible || league.store }}
           </p>
           <p class="meta-item">
-            <span class="icon">💰</span> 
-            <strong>Precio:</strong> 
-            @if (!league.entry_fee || league.entry_fee === 0 || league.entry_fee === '0') {
-              Gratis
-            } @else {
-              {{ (league.entry_fee | number) ? (league.entry_fee + '€') : league.entry_fee }}
-            }
+            <span class="icon">💰</span> <strong>Precio:</strong> 
+            @if (!league.entry_fee || league.entry_fee === 0 || league.entry_fee === '0') { Gratis } 
+            @else { {{ (league.entry_fee | number) ? (league.entry_fee + '€') : league.entry_fee }} }
           </p>
         </div>
       </div>
@@ -99,73 +98,89 @@
     </div>
   </header>
 
-  <div class="detail-grid">
-    <section class="standings-section">
-      <div class="section-header">
-        <div class="standings-nav">
-          <button (click)="previousView()" class="nav-arrow" title="Anterior">〈</button>
-          
-          <div class="title-group">
-            <h2>
-              {{ currentView === 'general' ? '🏆 Clasificación General' : '📅 Jornada ' + selectedRound?.roundNumber }}
-            </h2>
-            <p class="subtitle">
-              {{ currentView === 'general' ? 'Puntuación acumulada de la temporada' : (selectedRound?.date | date:'longDate':'':'es') }}
-            </p>
+  <div class="league-tabs">
+    <button [class.active]="activeTab === 'standings'" (click)="activeTab = 'standings'">
+      🏆 Clasificación
+    </button>
+    <button [class.active]="activeTab === 'rules'" (click)="activeTab = 'rules'">
+      📜 Bases de la Liga
+    </button>
+  </div>
+
+  <div class="tab-content">
+    
+    @if (activeTab === 'standings') {
+      <div class="detail-grid">
+        <section class="standings-section">
+          <div class="section-header">
+            <div class="standings-nav">
+              <button (click)="previousView()" class="nav-arrow">〈</button>
+              <div class="title-group">
+                <h2>
+  {{ currentView === 'general' ? '🏆 Clasificación General' : '📅 Jornada ' + (currentRoundIndex + 1) }}
+</h2>
+                <p class="subtitle">{{ currentView === 'general' ? 'Puntuación acumulada' : (selectedRound?.date | date:'longDate':'':'es') }}</p>
+              </div>
+              <button (click)="nextView()" class="nav-arrow">〉</button>
+            </div>
           </div>
 
-          <button (click)="nextView()" class="nav-arrow" title="Siguiente">〉</button>
-        </div>
-      </div>
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th class="rank-col">#</th>
+        <th>JUGADOR</th>
+        <th class="hide-mobile">MAZO</th>
+        <th class="text-right score-col">
+          {{ currentView === 'round' ? 'PTS. JORNADA' : 'PTS. TOTALES' }}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (player of displayedStandings; track player.playerName; let i = $index) {
+        @let displayRank = getDisplayRank(i);
 
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th class="rank-col">#</th>
-              <th>JUGADOR</th>
-              <th>MAZO</th>
-              <th class="text-right">PTS. JORNADA</th>
-              @if (currentView === 'round') {
-                <th class="text-right">PTS. TOTALES</th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (player of displayedStandings; track player.playerName; let i = $index) {
-              <tr [class.top-three]="i < 3">
-                <td class="rank-col" style="perspective: 1000px;">
-                  <span class="rank-circle" 
-                        [class.gold]="i === 0" [class.silver]="i === 1" [class.bronze]="i === 2"
-                        (mousemove)="handleTilt($event)" (mouseleave)="resetTilt($event)"
-                        style="--rx: 0deg; --ry: 0deg; --sx: 50%; --sy: 50%;">
-                    <span class="rank-number">{{ i + 1 }}</span>
-                  </span>
-                </td>
-                <td class="player-cell"><strong>{{ player.playerName }}</strong></td>
-                <td class="deck-cell"><span class="deck-badge">{{ player.deck && player.deck !== '---' ? player.deck : 'Secreto' }}</span></td>
-                
-                <td class="text-right score-cell">
-                  <strong>{{ player.points }}</strong>
-                </td>
-
-                @if (currentView === 'round') {
-                  <td class="text-right score-cell total-column">
-                    {{ player.totalPoints }}
-                  </td>
-                }
-              </tr>
-            } @empty {
-              <tr>
-                <td [attr.colspan]="currentView === 'round' ? 5 : 4" class="empty-state">
-                  No hay datos disponibles para esta vista.
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <tr [class.top-three]="displayRank <= 3">
+          <td class="rank-col">
+            <span class="rank-circle" 
+                  [class.gold]="displayRank === 1" 
+                  [class.silver]="displayRank === 2" 
+                  [class.bronze]="displayRank === 3">
+              <span class="rank-number">{{ displayRank }}</span>
+            </span>
+          </td>
+          <td class="player-cell"><strong>{{ player.playerName }}</strong></td>
+          <td class="deck-cell hide-mobile">
+            <span class="deck-badge">
+              {{ player.deck && player.deck !== '---' ? player.deck : 'Secreto' }}
+            </span>
+          </td>
+          <td class="text-right score-cell">
+            <strong>{{ currentView === 'round' ? player.points : player.totalPoints }}</strong>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+        </section>
       </div>
-    </section>
+    }
+
+    @if (activeTab === 'rules') {
+      <div class="rules-container card-style">
+        @if (league.rules) {
+          <div class="rules-text">{{ league.rules }}</div>
+        } @else {
+          <div class="empty-rules">
+            <span class="icon">📜</span>
+            <p>El organizador aún no ha detallado las bases.</p>
+          </div>
+        }
+      </div>
+    }
+
   </div>
 </div>
 } @else {

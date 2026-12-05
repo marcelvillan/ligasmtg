@@ -23,12 +23,14 @@ export class LeagueDetailComponent implements OnInit {
   private http = inject(HttpClient);
   private keycloak = inject(Keycloak);
   public readonly userService = inject(UserService);
+  activeTab: 'standings' | 'rules' = 'standings';
+  
 
   public league: any = null;
   public currentView: 'general' | 'round' = 'general';
   public currentRoundIndex: number = -1;
   public hoverLeave = false;
-
+  isVisible = true;
   public daysOfWeek: string[] = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
   ngOnInit(): void {
@@ -37,6 +39,7 @@ export class LeagueDetailComponent implements OnInit {
       this.leagueService.getLeagueDetails(id).subscribe({
         next: (data) => {
           this.league = data;
+          console.log(data)
           this.cdr.detectChanges();
         },
         error: (err) => console.error('Fetch error:', err)
@@ -111,43 +114,64 @@ joinLeague(): void {
     return this.league.rounds?.[this.currentRoundIndex] || null;
   }
 
-  get displayedStandings(): any[] {
-    if (!this.league || !this.league.rounds) return [];
-    const totalsMap = new Map<string, number>();
-    
-    this.league.rounds.forEach((round: any) => {
-      round.results?.forEach((res: any) => {
-        const name = res.player_name || res.playerName;
-        const points = Number(res.points) || 0;
-        totalsMap.set(name, (totalsMap.get(name) || 0) + points);
-      });
+get displayedStandings(): any[] {
+  if (!this.league || !this.league.rounds) return [];
+
+  const playersMonthMax = new Map<string, Map<string, number>>();
+
+  this.league.rounds.forEach((round: any) => {
+    const date = new Date(round.date);
+    const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
+
+    round.results?.forEach((res: any) => {
+      const name = res.player_name || res.playerName;
+      const points = Number(res.points) || 0;
+
+      if (!playersMonthMax.has(name)) {
+        playersMonthMax.set(name, new Map<string, number>());
+      }
+
+      const monthMap = playersMonthMax.get(name)!;
+      const currentMax = monthMap.get(monthKey) || 0;
+      
+      if (points > currentMax) {
+        monthMap.set(monthKey, points);
+      }
     });
+  });
 
-    if (this.currentView === 'general') {
-      return Array.from(totalsMap.entries())
-        .map(([name, total]) => {
-          const allResults = this.league.rounds
-            .flatMap((r: any) => r.results || [])
-            .filter((r: any) => (r.player_name || r.playerName) === name);
-          return {
-            playerName: name,
-            deck: allResults[allResults.length - 1]?.deck || '---',
-            points: total
-          };
-        })
-        .sort((a, b) => b.points - a.points);
-    }
+  const calculateBestMonthlyTotal = (name: string): number => {
+    const monthMap = playersMonthMax.get(name);
+    return monthMap ? Array.from(monthMap.values()).reduce((acc, val) => acc + val, 0) : 0;
+  };
 
-    const currentRound = this.league.rounds[this.currentRoundIndex];
-    if (!currentRound) return [];
-    return (currentRound.results || []).map((res: any) => ({
-      playerName: res.player_name || res.playerName,
-      deck: res.deck,
-      points: res.points,
-      totalPoints: totalsMap.get(res.player_name || res.playerName) || 0
-    }));
+  if (this.currentView === 'general') {
+    return Array.from(playersMonthMax.keys()).map(name => {
+      const allResults = this.league.rounds
+        .flatMap((r: any) => r.results || [])
+        .filter((r: any) => (r.player_name || r.playerName) === name);
+
+      return {
+        playerName: name,
+        deck: allResults[allResults.length - 1]?.deck || '---',
+        totalPoints: calculateBestMonthlyTotal(name)
+      };
+    }).sort((a: any, b: any) => b.totalPoints - a.totalPoints || a.playerName.localeCompare(b.playerName));
   }
 
+  const currentRound = this.league.rounds[this.currentRoundIndex];
+  if (!currentRound) return [];
+
+  return (currentRound.results || []).map((res: any) => {
+    const name = res.player_name || res.playerName;
+    return {
+      playerName: name,
+      deck: res.deck,
+      points: Number(res.points) || 0,
+      totalPoints: calculateBestMonthlyTotal(name)
+    };
+  }).sort((a: any, b: any) => b.points - a.points || a.playerName.localeCompare(b.playerName));
+}
   // HELPERS VISUALES
 formatTime(time: string | null | undefined): string {
   // Si es null, undefined o un string vacío, salimos rápido
@@ -156,31 +180,6 @@ formatTime(time: string | null | undefined): string {
   return time.split(':').slice(0, 2).join(':');
 }
 
-  nextView(): void {
-    if (!this.league?.rounds?.length) return;
-    if (this.currentView === 'general') {
-      this.currentView = 'round';
-      this.currentRoundIndex = 0;
-    } else if (this.currentRoundIndex < this.league.rounds.length - 1) {
-      this.currentRoundIndex++;
-    } else {
-      this.currentView = 'general';
-      this.currentRoundIndex = -1;
-    }
-  }
-
-  previousView(): void {
-    if (!this.league?.rounds?.length) return;
-    if (this.currentView === 'general') {
-      this.currentView = 'round';
-      this.currentRoundIndex = this.league.rounds.length - 1;
-    } else if (this.currentRoundIndex > 0) {
-      this.currentRoundIndex--;
-    } else {
-      this.currentView = 'general';
-      this.currentRoundIndex = -1;
-    }
-  }
 
   getMapsUrl(): string {
     if (!this.league) return '#';
@@ -237,4 +236,98 @@ formatTime(time: string | null | undefined): string {
       });
     }, 250);
   }
+
+
+
+
+
+refreshPlayerData(): void {
+  if (!this.league) return;
+
+  // Si estamos en una jornada específica, buscamos los puntos de esa ronda
+  if (this.currentView === 'round' && this.currentRoundIndex !== -1) {
+    const roundId = this.league.rounds[this.currentRoundIndex].id;
+    
+    this.displayedStandings.forEach(player => {
+      // Buscamos el resultado del jugador en esta ronda específica
+      const roundResult = player.roundResults?.find((r: { roundId: number }) => r.roundId === roundId);
+      player.points = roundResult ? roundResult.points : 0;
+    });
+  }
+}
+
+updateDisplayedStandings(): void {
+  this.displayedStandings.sort((a, b) => {
+    const ptsA = this.currentView === 'round' ? a.points : a.totalPoints;
+    const ptsB = this.currentView === 'round' ? b.points : b.totalPoints;
+    
+    if (ptsB !== ptsA) return ptsB - ptsA;
+    return a.playerName.localeCompare(b.playerName); // Desempate A-Z
+  });
+}
+
+// Variable para guardar los resultados que se ven en pantalla
+
+
+
+
+sortStandings(): void {
+  this.displayedStandings.sort((a, b) => {
+    const ptsA = a.points;
+    const ptsB = b.points;
+
+    if (ptsB !== ptsA) return ptsB - ptsA;
+    return a.playerName.localeCompare(b.playerName);
+  });
+}
+
+getDisplayRank(index: number): number {
+  if (index === 0) return 1;
+
+  const current = this.displayedStandings[index];
+  const previous = this.displayedStandings[index - 1];
+
+  // SELECCIÓN DE PUNTOS SEGÚN LA VISTA
+  // Si estamos en general, comparamos 'totalPoints'. Si no, 'points'.
+  const currentPts = this.currentView === 'general' ? current.totalPoints : current.points;
+  const previousPts = this.currentView === 'general' ? previous.totalPoints : previous.points;
+
+  // Si los puntos son iguales, heredan el ranking del anterior
+  if (currentPts === previousPts) {
+    return this.getDisplayRank(index - 1);
+  }
+
+  // Si son distintos, su posición es su índice + 1
+  return index + 1;
+}
+nextView(): void {
+  if (!this.league?.rounds?.length) return;
+
+  if (this.currentView === 'general') {
+    this.currentView = 'round';
+    this.currentRoundIndex = 0;
+  } else if (this.currentRoundIndex < this.league.rounds.length - 1) {
+    this.currentRoundIndex++;
+  } else {
+    this.currentView = 'general';
+    this.currentRoundIndex = -1;
+  }
+  
+  // Borra la línea: this.displayedStandings = ... (Eso es lo que da el error)
+  // No necesitas llamar a updateView() si solo hacía eso.
+}
+
+previousView(): void {
+  if (!this.league?.rounds?.length) return;
+
+  if (this.currentView === 'general') {
+    this.currentView = 'round';
+    this.currentRoundIndex = this.league.rounds.length - 1;
+  } else if (this.currentRoundIndex > 0) {
+    this.currentRoundIndex--;
+  } else {
+    this.currentView = 'general';
+    this.currentRoundIndex = -1;
+  }
+}
 }

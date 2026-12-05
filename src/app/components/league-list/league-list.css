@@ -81,6 +81,10 @@
   flex-grow: 1;
   margin-bottom: 25px;
 }
+.card-body .address {
+    color: #3a3a3a !important; /* Negro absoluto */
+    opacity: 1;                /* Un poco de grosor ayuda a la legibilidad */
+}
 
 .store-name {
   color: #40916c; /* Mid green */

@@ -1,55 +1,84 @@
-.admin-page {
-  padding: 3rem 2rem;
-  max-width: 1000px;
-  margin: 0 auto;
-  color: white;
+.form-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 2.5rem;
+  /* Fondo estilo cristal oscuro con un toque púrpura/negro */
+  background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+  border-radius: 16px;
+  /* Borde dorado tipo carta mítica */
+  border: 2px solid #c5a059; 
+  /* Brillo exterior para que "flote" */
+  box-shadow: 0 0 30px rgba(197, 160, 89, 0.15), inset 0 0 10px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
 }
 
-.admin-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 1.5rem;
-  margin-bottom: 3rem;
+/* Efecto de luz superior para el contenedor */
+.form-container::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c5a059, transparent);
 }
 
-.admin-badge {
-  color: #2ecc71;
-  font-size: 0.7rem;
-  font-weight: 800;
+h2 { 
+  color: #c5a059; 
+  font-family: 'Beleren', serif; /* Si usas la fuente de MTG */
+  text-transform: uppercase;
   letter-spacing: 2px;
-}
-
-h2 {
-  margin: 5px 0 0 0;
-  font-size: 2rem;
-}
-
-.cancel-btn {
-  background: transparent;
-  color: #a0a0a0;
-  border: 1px solid #333;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.form-placeholder {
-  background: rgba(255, 255, 255, 0.02);
-  border: 2px dashed rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  height: 300px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.empty-state {
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  margin-bottom: 2rem;
   text-align: center;
-  color: #666;
 }
 
-.empty-state strong {
-  color: #2ecc71;
+/* Inputs con enfoque dorado */
+input, select, textarea {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #444;
+  color: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #c5a059;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 10px rgba(197, 160, 89, 0.3);
+}
+
+/* El botón de guardar ahora es el protagonista */
+.btn-save {
+  background: linear-gradient(45deg, #c5a059, #8e6d31);
+  color: #000;
+  border: none;
+  padding: 1rem 2.5rem;
+  border-radius: 8px;
+  font-weight: 900;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+.btn-save:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(197, 160, 89, 0.4);
+  background: linear-gradient(45deg, #d4b375, #c5a059);
+}
+
+/* Badge de Admin arriba a la derecha */
+.admin-badge {
+  position: absolute;
+  top: 20px;
+  right: -30px;
+  background: #c5a059;
+  color: black;
+  padding: 5px 40px;
+  transform: rotate(45deg);
+  font-size: 0.7rem;
+  font-weight: bold;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.5);
 }

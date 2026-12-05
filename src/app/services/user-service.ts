@@ -13,33 +13,43 @@ export class UserService {
   userEmail = signal<string>('');
 
   constructor() {
-    this.syncEmailWithToken();
+    this.syncUserData();
   }
 
-  private syncEmailWithToken() {
+  // Centralizamos la extracción de datos del token de Keycloak
+  private syncUserData() {
     if (this.keycloak.authenticated) {
       const token = this.keycloak.tokenParsed as any;
-      // Keycloak guarda el email en el tokenParsed
       this.userEmail.set(token?.email || 'Sin email');
+      
+      // Extraemos los roles del realm (donde debería estar 'admin-liga')
+      const roles = token?.realm_access?.roles || [];
+      
+      // Actualizamos el usuario local con sus roles
+      this.currentUser.update(user => ({
+        ...user,
+        roles: roles,
+        uid: this.keycloak.subject
+      }));
     }
   }
 
   async checkRegistration() {
     if (!this.keycloak.authenticated) return;
 
-    // Actualizamos el email por si acaso no se hizo en el constructor
-    this.syncEmailWithToken();
-
+    this.syncUserData();
     const uid = this.keycloak.subject;
 
     this.http.get<any>(`${environment.apiUrl}/users/check/${uid}`).subscribe({
       next: (res) => {
         if (res.registered) {
-          this.currentUser.set({
-            uid: uid,
+          // Combinamos los datos del servidor con los roles del token
+          this.currentUser.update(user => ({
+            ...user,
             username: res.username,
+            role: res.role || 'player', // El backend debería decirnos su rol oficial
             joined_leagues: res.joined_leagues || []
-          });
+          }));
           this.showOnboarding.set(false);
         } else {
           this.showOnboarding.set(true);
@@ -47,9 +57,14 @@ export class UserService {
       },
       error: (err) => {
         console.error('Error al chequear registro:', err);
-        // Si la API falla (404), asumimos que hay que registrarlo
         this.showOnboarding.set(true);
       }
     });
+  }
+
+  // Función de ayuda para los componentes y HTML
+  hasRole(role: string): boolean {
+    const roles = this.keycloak.tokenParsed?.realm_access?.roles || [];
+    return roles.includes(role);
   }
 }

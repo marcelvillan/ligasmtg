@@ -9,11 +9,10 @@ const isAccessAllowed = async (
   authData: AuthGuardData
 ): Promise<boolean | UrlTree> => {
   const { authenticated, grantedRoles } = authData;
+  const router = inject(Router);
 
   if (!authenticated) {
-    // Obtenemos la instancia de Keycloak ya inicializada en app.config
     const keycloak = inject(Keycloak);
-    
     await keycloak.login({
       idpHint: 'google',
       redirectUri: window.location.origin + state.url
@@ -22,18 +21,16 @@ const isAccessAllowed = async (
   }
 
   const requiredRole = route.data['role'];
-  
-  if (!requiredRole) {
-    return true;
-  }
+  if (!requiredRole) return true;
 
+  // Ahora 'realmRoles' contendrá el 'admin-liga' que acabas de crear
   const hasRequiredRole = grantedRoles.realmRoles.includes(requiredRole);
 
   if (hasRequiredRole) {
     return true;
   }
 
-  const router = inject(Router);
+  // Si aún no lo tienes, ahora sí te mandará a /forbidden de forma limpia
   return router.parseUrl('/forbidden');
 };
 

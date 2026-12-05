@@ -1,18 +1,43 @@
-<div class="admin-page">
-  <header class="admin-header">
-    <div class="title-group">
-      <span class="admin-badge">ADMIN PANEL</span>
-      <h2>Gestión de Ligas</h2>
-    </div>
-    <div class="actions">
-      <button class="cancel-btn" routerLink="/">Cancelar</button>
-    </div>
-  </header>
+<div class="form-container">
+  <h2>{{ isEditMode ? 'Editar Liga' : 'Crear Nueva Liga' }}</h2>
 
-  <section class="form-placeholder">
-    <div class="empty-state">
-      <p>El formulario de creación de ligas se implementará aquí.</p>
-      <small>Solo visible para usuarios con el rol <strong>admin-liga</strong>.</small>
+  <form [formGroup]="leagueForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label>Nombre de la Liga</label>
+      <input formControlName="name" placeholder="Ej: Liga de Verano Modern">
     </div>
-  </section>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Formato</label>
+        <select formControlName="format">
+          <option value="Modern">Modern</option>
+          <option value="Standard">Standard</option>
+          <option value="Commander">Commander</option>
+          <option value="Legacy">Legacy</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tienda</label>
+        <input formControlName="store">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>URL de Google Maps (Opcional)</label>
+      <input formControlName="maps_url" placeholder="https://goo.gl/maps/...">
+    </div>
+
+    <div class="form-group">
+      <label>Aviso / Anuncio</label>
+      <textarea formControlName="announcement" rows="3"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" (click)="onCancel()" class="btn-cancel">Cancelar</button>
+      <button type="submit" [disabled]="leagueForm.invalid" class="btn-save">
+        {{ isEditMode ? 'Actualizar' : 'Crear Liga' }}
+      </button>
+    </div>
+  </form>
 </div>

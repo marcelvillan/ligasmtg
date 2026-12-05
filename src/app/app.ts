@@ -16,13 +16,13 @@ export class App {
   // DEBE SER PUBLIC PARA QUE EL HTML LO VEA
   public readonly userService = inject(UserService);
   private readonly keycloakSignal = inject(KEYCLOAK_EVENT_SIGNAL);
-
-  constructor() {
+constructor() {
     effect(() => {
       const event = this.keycloakSignal();
+      console.log('🔥 Evento Keycloak en App:', event.type);
       
-      // Cuando Keycloak esté listo o el login sea exitoso, verificamos registro
       if (event.type === KeycloakEventType.Ready || event.type === KeycloakEventType.AuthSuccess) {
+        console.log('🚀 Llamando a checkRegistration...');
         this.userService.checkRegistration();
       }
     });

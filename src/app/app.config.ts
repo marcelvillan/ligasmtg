@@ -5,6 +5,8 @@ import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { environment } from '../environments/environment';
+import {  withInterceptors } from '@angular/common/http';
+import { authInterceptor } from '../app/interceptors/auth.interceptor'
 
 // Calendario
 import { provideCalendar, DateAdapter } from 'angular-calendar';
@@ -22,6 +24,9 @@ registerLocaleData(localeEs);
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideHttpClient(
+      withInterceptors([authInterceptor])
+    ),
     provideZoneChangeDetection({ eventCoalescing: true }),
     { provide: LOCALE_ID, useValue: 'es' },
     provideRouter(routes),
@@ -33,11 +38,12 @@ export const appConfig: ApplicationConfig = {
           realm: environment.keycloak.realm,
           clientId: environment.keycloak.clientId
         },
-      initOptions: {
-        onLoad: 'check-sso',
-        silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
-        checkLoginIframe: false
-      },
+initOptions: {
+  onLoad: 'check-sso',
+  // Comenta la línea del silentCheck para que no recargue la app en el arranque
+  // silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
+  checkLoginIframe: false
+},
       features: [
         withAutoRefreshToken() 
       ],
